@@ -537,3 +537,54 @@ pgpte(pagetable_t pagetable, uint64 va) {
   return walk(pagetable, va, 0);
 }
 #endif
+
+
+void vmprint(pagetable_t pagetable)
+{
+  printf("page table %p\n", pagetable);
+
+  // Level 2: root page table
+  for(int i = 0; i < 512; i++){
+    pte_t pte2 = pagetable[i];
+    if((pte2 & PTE_V) == 0)
+      continue;
+
+    uint64 va2 = (uint64)i * 512 * 512 * PGSIZE;
+    uint64 pa2 = PTE2PA(pte2);
+    printf(".. %p: pte %p pa %p\n", (void*)va2, (void*)pte2, (void*)pa2);
+
+    // Skip if leaf entry
+    if((pte2 & (PTE_R|PTE_W|PTE_X)) != 0)
+      continue;
+
+    pagetable_t pt1 = (pagetable_t)pa2;
+
+    // Level 1: middle page table
+    for(int j = 0; j < 512; j++){
+      pte_t pte1 = pt1[j];
+      if((pte1 & PTE_V) == 0)
+        continue;
+
+      uint64 va1 = va2 + ((uint64)j * 512 * PGSIZE);
+      uint64 pa1 = PTE2PA(pte1);
+      printf(".. .. %p: pte %p pa %p\n", (void*)va1, (void*)pte1, (void*)pa1);
+
+      // Skip if leaf entry
+      if((pte1 & (PTE_R|PTE_W|PTE_X)) != 0)
+        continue;
+
+      pagetable_t pt0 = (pagetable_t)pa1;
+
+      // Level 0: bottom page table (leaves)
+      for(int k = 0; k < 512; k++){
+        pte_t pte0 = pt0[k];
+        if((pte0 & PTE_V) == 0)
+          continue;
+
+        uint64 va0 = va1 + ((uint64)k * PGSIZE);
+        uint64 pa0 = PTE2PA(pte0);
+        printf(".. .. .. %p: pte %p pa %p\n", (void*)va0, (void*)pte0, (void*)pa0);
+      }
+    }
+  }
+}
