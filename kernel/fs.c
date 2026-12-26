@@ -436,6 +436,10 @@ bmap(struct inode *ip, uint bn)
         a[bn] = addr;
         log_write(bp);
       }
+      else{
+        brelse(bp);
+        return 0;
+      }
     }
     brelse(bp);
     return addr;
@@ -455,14 +459,16 @@ bmap(struct inode *ip, uint bn)
     bp = bread(ip->dev, addr);
     a = (uint*)bp->data; //a is the first address block
     if((addr = a[ablock]) == 0){
-     addr = balloc(ip->dev);
-     if(addr == 0){
-         brelse(bp);
-         return 0;
+      addr = balloc(ip->dev);
+      if(addr){
+        a[ablock] = addr;
+        log_write(bp);
       }
-     a[ablock] = addr;
-      log_write(bp);
-     } 
+      else{
+        brelse(bp);
+        return 0;
+      }
+    }
     bp2 = bread(ip->dev, addr);
     a = (uint*)bp2->data; //a is the SECOND address block
     if((addr = a[bn]) == 0){
@@ -470,6 +476,11 @@ bmap(struct inode *ip, uint bn)
       if(addr){
         a[bn] = addr;
         log_write(bp2);
+      }
+      else{
+        brelse(bp);
+        brelse(bp2);
+        return 0;
       }
     }
     brelse(bp);
