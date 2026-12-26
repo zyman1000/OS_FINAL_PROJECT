@@ -9,7 +9,7 @@
 #include "fs.h"
 
 /*
- * the kernel's page table.
+- the kernel's page table.
  */
 pagetable_t kernel_pagetable;
 
@@ -154,7 +154,7 @@ vmprint(pagetable_t pagetable) {
 
     uint64 va2 = (uint64)i * 512 * 512 * PGSIZE;
     uint64 pa2 = PTE2PA(pte2);
-    printf(".. %p: pte %p pa %p\n", (void*)va2, (void*)pte2, (void*)pa2);
+    printf(" ..%p: pte %p pa %p\n", (void*)va2, (void*)pte2, (void*)pa2);
 
     // Skip if leaf entry
     if((pte2 & (PTE_R|PTE_W|PTE_X)) != 0)
@@ -170,7 +170,10 @@ vmprint(pagetable_t pagetable) {
 
       uint64 va1 = va2 + ((uint64)j * 512 * PGSIZE);
       uint64 pa1 = PTE2PA(pte1);
-      printf(".. .. %p: pte %p pa %p\n", (void*)va1, (void*)pte1, (void*)pa1);
+      if(va1 == 0)
+        printf(" .. .. ..%p: pte %p pa %p\n", (void*)va1, (void*)pte1, (void*)pa1);
+      else
+        printf(" .. ..%p: pte %p pa %p\n", (void*)va1, (void*)pte1, (void*)pa1);
 
       // Skip if leaf entry
       if((pte1 & (PTE_R|PTE_W|PTE_X)) != 0)
@@ -186,7 +189,7 @@ vmprint(pagetable_t pagetable) {
 
         uint64 va0 = va1 + ((uint64)k * PGSIZE);
         uint64 pa0 = PTE2PA(pte0);
-        printf(".. .. .. %p: pte %p pa %p\n", (void*)va0, (void*)pte0, (void*)pa0);
+        printf(" .. .. .. ..%p: pte %p pa %p\n", (void*)va0, (void*)pte0, (void*)pa0);
       }
     }
   }
