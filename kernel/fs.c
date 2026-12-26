@@ -407,6 +407,7 @@ bmap(struct inode *ip, uint bn)
 {
   uint addr, *a;
   struct buf *bp;
+  struct buf *bp2;
 
   if(bn < NDIRECT){
     if((addr = ip->addrs[bn]) == 0){
@@ -437,6 +438,40 @@ bmap(struct inode *ip, uint bn)
       }
     }
     brelse(bp);
+    return addr;
+  }
+  bn -= NINDIRECT;
+  if(bn < NINDIRECT2){ 
+    //first addresses block
+    if((addr = ip->addrs[NDIRECT + 1]) == 0){
+      addr = balloc(ip->dev);
+      if(addr == 0)
+        return 0;
+      ip->addrs[NDIRECT+1] = addr;
+    }
+
+    int ablock = bn / NINDIRECT;
+    bn = bn % NINDIRECT;
+    bp = bread(ip->dev, addr);
+    a = (uint*)bp->data; //a is the first address block
+    if((addr = a[ablock]) == 0){
+      addr = balloc(ip->dev);
+      if(addr){
+        a[ablock] = addr;
+        log_write(bp);
+      }
+    }
+    bp2 = bread(ip->dev, addr);
+    a = (uint*)bp2->data; //a is the SECOND address block
+    if((addr = a[bn]) == 0){
+      addr = balloc(ip->dev);
+      if(addr){
+        a[bn] = addr;
+        log_write(bp2);
+      }
+    }
+    brelse(bp);
+    brelse(bp2);
     return addr;
   }
 
