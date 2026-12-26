@@ -82,7 +82,7 @@ endif
 QEMU = qemu-system-riscv64
 MIN_QEMU_VERSION = 7.2
 
-CC = $(TOOLPREFIX)gcc
+CC = $(TOOLPREFIX)gcc -march=rv64gc
 AS = $(TOOLPREFIX)gas
 LD = $(TOOLPREFIX)ld
 OBJCOPY = $(TOOLPREFIX)objcopy
@@ -176,7 +176,9 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 .PRECIOUS: %.o
 
 UPROGS=\
-	$U/_cat\
+	$U/_bigfile\
+        $U/_storage_reuse\
+        $U/_cat\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\
